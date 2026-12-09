@@ -1,256 +1,482 @@
-  <!DOCTYPE html>
-  <html lang="en">
-  <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1">
-      <title>Music Remote Control Support</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Control Apple Music on your Mac from your iPhone or iPad. Browse your library, manage Up Next, choose AirPlay speakers, and keep playback within reach.">
+  <title>Music Remote Control — Your music, within reach.</title>
+  <link rel="icon" type="image/png" href="images/ios-app-icon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101114;
+      --surface: #181a1f;
+      --line: #2b2e36;
+      --text: #f5f6f8;
+      --muted: #b0b4bf;
+      --blue: #74beff;
+      --yellow: #ffda62;
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a { color: var(--blue); text-underline-offset: 4px; }
+    a:hover { color: #b5dcff; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--yellow); outline-offset: 6px; }
+    img { display: block; max-width: 100%; height: auto; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2, h3 { line-height: 1.13; letter-spacing: -.035em; text-wrap: balance; }
+    h1 { font-size: clamp(3.2rem, 6.3vw, 5.4rem); font-weight: 750; }
+    h2 { font-size: clamp(2rem, 4.3vw, 3.3rem); font-weight: 700; }
+    h3 { font-size: 1.3rem; letter-spacing: -.02em; }
+    p + p { margin-top: 1rem; }
+    .wrap { width: min(1140px, calc(100% - 64px)); margin-inline: auto; }
+    .section { padding-block: 100px; border-top: 1px solid var(--line); }
+    .eyebrow { margin-bottom: 18px; color: var(--blue); font-size: .875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .platforms { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
+    .platform { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; text-decoration: none; }
+    .platform svg { width: 21px; height: 21px; flex-shrink: 0; }
+    .lede { margin-top: 22px; color: var(--muted); font-size: 1.125rem; max-width: 640px; }
+    .muted { color: var(--muted); }
+    .skip-link { position: absolute; top: -100px; left: 20px; z-index: 100; padding: 12px 20px; background: var(--text); color: var(--bg); border-radius: 10px; }
+    .skip-link:focus { top: 16px; }
+    .nav { position: sticky; top: 0; z-index: 20; background: rgba(16,17,20,.93); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+    .nav-inner { display: flex; align-items: center; gap: 32px; min-height: 80px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; text-decoration: none; letter-spacing: -.025em; }
+    .brand-icon { width: 36px; height: 36px; flex-shrink: 0; border-radius: 9px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; margin-left: auto; }
+    .nav-links a { color: var(--muted); font-size: .875rem; font-weight: 600; text-decoration: none; }
+    .nav-links a:hover { color: white; }
+    .nav-links .nav-download { padding: 9px 17px; color: var(--text); background: #242832; border: 1px solid #39414e; border-radius: 9px; }
+    .hero { padding: 92px 0 80px; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 44px; }
+    .hero h1 span {
+      background: linear-gradient(90deg, #75bdff, #ff2d55, #75bdff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: headline-color 6s ease-in-out infinite alternate;
+    }
+    @keyframes headline-color { to { background-position: 100% center; } }
+    .hero .lede { max-width: 510px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 20px; border: 1px solid transparent; border-radius: 11px; color: #101114; background: var(--blue); font-weight: 650; line-height: 1.4; text-decoration: none; transition: transform .2s, background .2s; }
+    .button svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .button:hover { color: #101114; background: #a0d2ff; transform: translateY(-2px); }
+    .button.secondary { background: #22252d; border-color: #3b414d; color: var(--text); }
+    .button.secondary:hover { background: #303541; color: white; }
+    .button.store-button { color: #06140b; background: #3ec46d; border-color: #3ec46d; }
+    .button.store-button:hover { color: #06140b; background: #6bdc91; border-color: #6bdc91; }
+    .app-link { color: var(--blue); font-weight: 600; text-decoration: none; }
+    .app-link:hover { text-decoration: underline; }
+    .fine-print { margin-top: 18px; color: var(--muted); font-size: .875rem; }
+    .hero-visual { position: relative; min-height: 610px; display: flex; justify-content: flex-end; align-items: flex-start; isolation: isolate; transform: perspective(1200px) rotateX(var(--hero-tilt-x, 0deg)) rotateY(var(--hero-tilt-y, 0deg)); transition: transform .2s ease-out; }
+    .hero-visual::before { content: ""; position: absolute; inset: 40px -20px 10px -90px; z-index: -1; background: radial-gradient(ellipse at var(--hero-light-x, 65%) var(--hero-light-y, 40%), #223b58 0%, transparent 65%), radial-gradient(ellipse at 20% 80%, #36312a 0%, transparent 55%); filter: blur(24px); }
+    .hero-phone { position: relative; z-index: 1; width: 278px; margin-right: 10px; }
+    .hero-phone img { border-radius: 38px; box-shadow: 0 28px 60px #0005; }
+    .hero-phone figcaption { margin-top: 14px; text-align: center; }
+    figcaption { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+    .hero-mac { position: absolute; z-index: 2; bottom: 44px; left: -50px; width: 375px; padding: 14px; background: #1b1d25eF; border: 1px solid #45434c; border-radius: 22px; box-shadow: 0 25px 60px #0007; transform: rotate(-3deg); }
+    .hero-phone:hover, .hero-mac:hover { z-index: 3; }
+    .hero-mac img { width: 100%; border-radius: 14px; }
+    .hero-mac figcaption { margin: 12px 4px 0; color: #cbd0da; }
+    .compatibility { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 40px; margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+    .compatibility strong { color: var(--text); font-weight: 600; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+    .section-head .lede { max-width: 370px; margin: 0 0 4px; }
+    .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+    .feature { width: 100%; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, background .2s; }
+    .feature:hover { border-color: #4b607b; }
+    .feature[aria-pressed="true"] { border-color: var(--blue); background: #1b2839; }
+    .feature-icon { display: flex; align-items: center; margin-bottom: 14px; color: var(--blue); }
+    .feature-icon svg { width: 28px; height: 28px; }
+    .feature-title { display: block; font-size: 1.2rem; font-weight: 700; line-height: 1.13; letter-spacing: -.02em; }
+    .feature-summary { display: block; margin-top: 10px; color: var(--muted); font-size: .9375rem; line-height: 1.55; }
+    .feature-panel { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 28px; margin-top: 18px; padding: 28px; background: linear-gradient(135deg, #1b2635, #181a1f 65%); border: 1px solid #3c4e65; border-radius: var(--radius); }
+    .feature-panel[hidden] { display: none; }
+    .feature-panel h3 { font-size: clamp(1.65rem, 2.5vw, 2.1rem); }
+    .feature-copy { line-height: 1.55; }
+    .feature-copy > p:not(.eyebrow) { color: var(--muted); margin-top: 14px; }
+    .feature-copy strong { color: var(--text); font-weight: 600; }
+    .feature-copy ul { padding-left: 20px; margin: 16px 0 0; color: var(--muted); }
+    .feature-copy li + li { margin-top: 8px; }
+    .feature-shots { display: flex; justify-content: center; align-items: flex-start; gap: 18px; min-width: 0; }
+    .feature-shots figure { flex: 1; min-width: 0; max-width: 240px; }
+    .feature-shots a { display: flex; justify-content: center; border-radius: 22px; }
+    .feature-shots a:hover { outline: 1px solid var(--blue); outline-offset: 4px; }
+    .feature-shots img { width: auto; max-height: 360px; border-radius: 22px; }
+    .feature-shots figcaption { margin-top: 10px; }
+    .feature-shots figcaption strong { display: block; color: var(--text); margin-bottom: 5px; font-size: 1rem; }
+    .feature-shots.wide { flex-direction: column; align-items: center; gap: 18px; }
+    .feature-shots.wide figure { max-width: 100%; width: 100%; }
+    .feature-shots.wide img { max-height: 180px; border-radius: 12px; }
+    .feature-shots.wide figcaption { text-align: center; }
+    .desktop { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
+    .desktop .lede { max-width: 430px; }
+    .desktop-visual { min-width: 0; padding: 30px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(140deg, #232c3b, #1b1c22 75%); }
+    .desktop-visual .mini { padding: 18px 4px 28px; }
+    .desktop-visual .mini img { width: 100%; border-radius: 16px; box-shadow: 0 14px 35px #0005; }
+    .menu-shot { border-top: 1px solid #39404e; padding-top: 22px; }
+    .menu-shot a { display: block; overflow: hidden; border-radius: 8px; }
+    .menu-shot img { width: 100%; }
+    .desktop-visual figcaption { margin-top: 12px; }
+    .text-link { display: inline-block; margin-top: 24px; font-weight: 600; }
+    .how { background: #14171d; }
+    .how-head { text-align: center; }
+    .how-head .lede { margin-inline: auto; }
+    .connection { position: relative; display: grid; grid-template-columns: minmax(0, .85fr) 64px minmax(0, 1.7fr); align-items: center; gap: 18px; margin-top: 52px; padding: 40px 24px 28px; border: 2px dashed #2c506d; background: #11151b; border-radius: 26px; }
+    .connection-label { position: absolute; top: -15px; left: 22px; padding: 0 12px; color: var(--blue); background: #14171d; font-size: .875rem; font-weight: 650; line-height: 28px; }
+    .connection-node { min-width: 0; min-height: 176px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 16px; border: 1px solid #30343c; border-radius: 18px; background: #1d2026; }
+    .connection-node svg { width: 30px; height: 30px; margin-bottom: 14px; color: var(--blue); }
+    .connection-node strong { display: block; font-size: 1.05rem; line-height: 1.4; }
+    .connection-node span { display: block; margin-top: 6px; font-size: .875rem; color: var(--muted); }
+    .connection-node .connection-watch { max-width: 220px; margin-top: 12px; }
+    .connection-node.host { border-color: var(--blue); background: #1a2636; }
+    .connection-mac { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; gap: 12px; padding: 30px 18px 18px; border: 1px solid #41464f; border-radius: 22px; background: #191c22; }
+    .connection-mac > .connection-label { background: #11151b; color: #d4d7dd; }
+    .connection-line { position: relative; width: 100%; height: 2px; background: linear-gradient(90deg, #294765, #6da4cb, #294765); }
+    .connection-line::before, .connection-line::after { content: ""; position: absolute; top: 50%; left: 0; width: 8px; height: 8px; border-radius: 50%; transform: translateY(-50%); background: #8bd1ff; box-shadow: 0 0 16px #74beff; opacity: 0; animation: signal-out 2.6s ease-in-out infinite; }
+    .connection-line::after { background: #df7c77; box-shadow: 0 0 16px #d85462; animation-name: signal-in; animation-delay: .9s; }
+    .connection-mac .connection-line::before { animation-delay: .3s; }
+    .connection-mac .connection-line::after { animation-delay: 1.2s; }
+    @keyframes signal-out { 0% { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: calc(100% - 8px); opacity: 0; } }
+    @keyframes signal-in { 0% { left: calc(100% - 8px); opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: 0; opacity: 0; } }
+    @keyframes signal-down { 0% { top: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { top: calc(100% - 8px); opacity: 0; } }
+    @keyframes signal-up { 0% { top: calc(100% - 8px); opacity: 0; } 15%, 85% { opacity: 1; } 100% { top: 0; opacity: 0; } }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin: 48px 0 0; padding: 0; list-style: none; }
+    .step-number { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #405269; border-radius: 50%; color: var(--blue); font-weight: 600; margin-bottom: 18px; }
+    .steps h3 { font-size: 1.2rem; }
+    .steps p { margin-top: 12px; color: var(--muted); }
+    .automation { display: grid; grid-template-columns: .85fr 1.15fr; gap: 64px; align-items: center; }
+    .automation-visual { padding: 18px; border: 1px solid #443f35; border-radius: var(--radius); background: linear-gradient(135deg, #2f2a22, #1b1c22); }
+    .automation-visual img { border-radius: 16px; }
+    .automation-visual figcaption { margin: 14px 6px 0; }
+    .downloads-head { max-width: 660px; margin-inline: auto; text-align: center; }
+    .downloads-head .lede { margin-inline: auto; }
+    .trial { display: inline-block; padding: 6px 14px; margin-bottom: 22px; border: 1px solid #514a2b; background: #28251b; border-radius: 30px; color: var(--yellow); font-size: .875rem; font-weight: 600; }
+    .download-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+    .download-card { display: grid; grid-template-columns: 1fr 126px; gap: 24px; padding: 30px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); align-items: center; }
+    .download-card h3 { font-size: 1.5rem; }
+    .download-card p { margin-top: 12px; color: var(--muted); }
+    .download-card .button { margin-top: 22px; padding: 12px 18px; }
+    .download-card .requirements { margin-top: 12px; font-size: .875rem; }
+    .qr-code { width: 126px; height: 126px; padding: 8px; background: white; border-radius: 12px; }
+    .purchase-note { max-width: 700px; margin: 24px auto 0; text-align: center; color: var(--muted); font-size: .875rem; }
+    .faq-layout { display: grid; grid-template-columns: 280px 1fr; gap: 70px; align-items: start; }
+    .faq-intro { position: sticky; top: 120px; }
+    .faq-intro p { color: var(--muted); margin-top: 20px; }
+    .faq-list { min-width: 0; border-top: 1px solid var(--line); }
+    details { border-bottom: 1px solid var(--line); }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 23px 0; cursor: pointer; font-weight: 600; line-height: 1.5; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--blue); font-size: 1.5rem; font-weight: 400; flex-shrink: 0; }
+    details[open] summary::after { content: "−"; }
+    details[open] summary { color: var(--blue); }
+    .answer { padding: 0 22px 24px 0; color: var(--muted); overflow-wrap: anywhere; }
+    .answer strong { color: var(--text); }
+    .answer p { margin: 0 0 14px; }
+    .answer ul, .answer ol { padding-left: 24px; margin: 14px 0; }
+    .answer li + li { margin-top: 10px; }
+    .answer > :last-child { margin-bottom: 0; }
+    .support { padding: 36px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); display: flex; gap: 32px; justify-content: space-between; align-items: center; }
+    .support h2 { font-size: 1.8rem; }
+    .support p { margin-top: 12px; color: var(--muted); }
+    .support .button { flex-shrink: 0; }
+    .badges { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 44px; }
+    .badges a { display: inline-block; }
+    .badges img { max-width: 100%; }
+    footer { margin-top: 70px; padding: 28px 0 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { color: var(--muted); }
+    @media (min-width: 821px) {
+      .hero-copy { animation: arrive .7s ease-out both; }
+      .hero-phone { animation: arrive .9s .1s ease-out both; }
+    }
+    @keyframes arrive { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 1050px) {
+      .hero-grid { gap: 24px; }
+      .hero-mac { left: -30px; width: 320px; bottom: 36px; }
+      .hero-phone { width: 250px; }
+      .hero-visual { min-height: 565px; }
+      .download-card { grid-template-columns: 1fr; }
+      .download-card .qr-link { grid-row: 1; }
+      .desktop, .automation { gap: 36px; }
+      .faq-layout { grid-template-columns: 240px 1fr; gap: 40px; }
+    }
+    @media (max-height: 850px) and (min-width: 821px) {
+      .feature { padding: 16px 18px; }
+      .feature-icon { margin-bottom: 10px; }
+      .feature-icon svg { width: 24px; height: 24px; }
+      .feature-summary { display: none; }
+      .feature-shots img { max-height: 300px; }
+      .feature-shots.wide img { max-height: 150px; }
+    }
+    @media (max-width: 820px) {
+      .wrap { width: min(680px, calc(100% - 40px)); }
+      .nav-inner { min-height: 72px; gap: 16px; }
+      .nav-links { gap: 18px; }
+      .nav-links .optional { display: none; }
+      .hero { padding: 60px 0; }
+      .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+      .hero-copy { text-align: center; }
+      .platforms { justify-content: center; }
+      h1 { font-size: clamp(3.2rem, 9vw, 4.5rem); }
+      .hero .lede { margin-inline: auto; }
+      .hero .buttons { justify-content: center; }
+      .hero-visual { width: min(520px, 100%); margin: 0 auto; min-height: 570px; padding-right: 16px; }
+      .hero-phone { width: 260px; }
+      .hero-mac { width: 350px; bottom: 26px; left: 0; }
+      .hero-visual::before { inset: 0; }
+      .compatibility { margin-top: 28px; gap: 12px 24px; }
+      .section { padding-block: 70px; }
+      .section-head { display: block; }
+      .section-head .lede { max-width: 560px; margin-top: 22px; }
+      .features { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .feature { padding: 16px 14px; }
+      .feature-icon { margin-bottom: 10px; }
+      .feature-icon svg { width: 24px; height: 24px; }
+      .feature-title { font-size: 1rem; line-height: 1.3; }
+      .feature-summary { display: none; }
+      .feature-panel { grid-template-columns: 1.4fr .8fr; gap: 22px; padding: 24px; }
+      .feature-shots img { max-height: 300px; }
+      .feature-shots.wide img { max-height: 180px; }
+      .desktop, .automation { grid-template-columns: 1fr; gap: 36px; }
+      .desktop .lede { max-width: 560px; }
+      .connection { grid-template-columns: 1fr; gap: 22px; padding: 32px 24px 24px; }
+      .connection > .connection-node { width: 100%; max-width: 400px; justify-self: center; }
+      .connection > .connection-line { width: 2px; height: 44px; justify-self: center; background: linear-gradient(180deg, #294765, #6da4cb, #294765); }
+      .connection > .connection-line::before, .connection > .connection-line::after { left: 50%; top: 0; transform: translateX(-50%); }
+      .connection > .connection-line::before { animation-name: signal-down; }
+      .connection > .connection-line::after { animation-name: signal-up; }
+      .connection-node { padding: 20px 14px; }
+      .steps { gap: 24px; }
+      .faq-layout { grid-template-columns: 1fr; gap: 36px; }
+      .faq-intro { position: static; }
+      .support { display: block; }
+      .support .button { margin-top: 24px; }
+    }
+    @media (max-width: 480px) {
+      .brand { font-size: .875rem; gap: 8px; }
+      .brand-icon { width: 30px; height: 30px; }
+      .nav-links > a:not(.nav-download) { display: none; }
+      .nav-links .nav-download { padding: 8px 12px; }
+      .nav-inner { gap: 10px; }
+      .hero { padding-top: 44px; }
+      .hero h1 { font-size: 3.1rem; }
+      .hero .buttons { flex-direction: column; }
+      .hero-visual { min-height: 510px; padding-right: 0; }
+      .hero-phone { width: 230px; margin-right: 0; }
+      .hero-mac { width: 280px; max-width: 92%; bottom: 20px; padding: 10px; border-radius: 17px; }
+      .hero-mac figcaption { font-size: .875rem; margin: 10px 2px 0; }
+      .compatibility { justify-content: flex-start; gap: 10px; }
+      .compatibility span { width: 100%; }
+      .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .feature { padding: 14px; }
+      .feature-panel { grid-template-columns: 1fr; gap: 22px; padding: 24px 20px; }
+      .feature-shots img { max-height: 260px; }
+      .feature-shots.wide img { max-height: 160px; }
+      .feature-shots { gap: 12px; }
+      .feature-shots img, .feature-shots a { border-radius: 16px; }
+      .desktop-visual { padding: 18px; }
+      .connection { padding: 30px 18px 20px; }
+      .connection-mac { grid-template-columns: 1fr; gap: 20px; padding: 28px 14px 16px; }
+      .connection-mac > .connection-line { width: 2px; height: 36px; justify-self: center; background: linear-gradient(180deg, #294765, #6da4cb, #294765); }
+      .connection-mac > .connection-line::before, .connection-mac > .connection-line::after { left: 50%; top: 0; transform: translateX(-50%); }
+      .connection-mac > .connection-line::before { animation-name: signal-down; }
+      .connection-mac > .connection-line::after { animation-name: signal-up; }
+      .connection-node { min-height: 156px; padding: 20px 16px; }
+      .steps { grid-template-columns: 1fr; gap: 30px; }
+      .step-number { margin-bottom: 12px; }
+      .download-grid { grid-template-columns: 1fr; }
+      .download-card { grid-template-columns: 1fr 100px; padding: 24px; gap: 16px; }
+      .download-card .qr-link { grid-row: auto; }
+      .qr-code { width: 100px; height: 100px; }
+      .download-card h3 { font-size: 1.3rem; }
+      .download-card .button { font-size: .875rem; padding: 11px 14px; }
+      .support { padding: 26px; }
+      .support .button { width: 100%; font-size: .875rem; }
+    }
+    @media (max-width: 359px) {
+      .wrap { width: calc(100% - 28px); }
+      .brand { font-size: .8rem; }
+      .hero h1 { font-size: 2.7rem; }
+      .download-card { grid-template-columns: 1fr; }
+      .download-card .qr-link { grid-row: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero-visual { transform: none; }
+      .connection-line::before, .connection-line::after { display: none; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></symbol>
+  <symbol id="ipad" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M11 19h2"/></symbol>
+  <symbol id="watch" viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" rx="4"/><path d="m8 6 1-5h6l1 5M8 18l1 5h6l1-5M19 10h1M12 9v3l2 1"/></symbol>
+  <symbol id="mac" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M2 13h20"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7V5ZM3 5v14"/></symbol>
+  <symbol id="library" viewBox="0 0 24 24"><rect x="3" y="5" width="15" height="16" rx="2"/><path d="M7 2h14v15M7 10h7M7 14h7M7 18h4"/></symbol>
+  <symbol id="queue" viewBox="0 0 24 24"><path d="M3 5h18M3 10h12M3 15h9M17 14v8M13 18h8"/></symbol>
+  <symbol id="airplay" viewBox="0 0 24 24"><path d="M4 17H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-1M12 13l7 8H5l7-8Z"/></symbol>
+  <symbol id="widget" viewBox="0 0 24 24"><rect x="2" y="3" width="9" height="8" rx="2"/><rect x="14" y="3" width="8" height="8" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h14V9M9 21v-8h6v8"/></symbol>
+</svg>
+<header class="nav">
+  <nav class="wrap nav-inner" aria-label="Main navigation">
+    <a class="brand" href="https://apps.apple.com/app/music-remote-control/id6804891190"><img class="brand-icon" src="images/ios-app-icon.png" width="36" height="36" alt="">Music Remote Control</a>
+    <div class="nav-links">
+      <a href="#features" class="optional">Features</a>
+      <a href="#how" class="optional">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a href="#downloads" class="nav-download">Get the apps</a>
+    </div>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow platforms"><a class="platform" href="https://apps.apple.com/app/music-remote-control/id6804891190"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#mac"/></svg>Mac</a><a class="platform" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#phone"/></svg>iPhone</a><a class="platform" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ipad"/></svg>iPad</a><a class="platform" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#watch"/></svg>Apple Watch</a></p>
+          <h1 id="hero-title">Your music,<br><span>within reach</span></h1>
+          <p class="lede">Apple Music plays on your Mac. Your iPhone or iPad lets you control it remotely. Browse your library, choose what plays next, and adjust your speakers without going back to your desk. Keep controls on Apple Watch, too, through the iPhone Live Activity.</p>
+          <div class="buttons">
+            <a class="button store-button" href="https://apps.apple.com/app/music-remote-control/id6804891190"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#mac"/></svg>Get Mac app</a>
+            <a class="button store-button" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#phone"/></svg>Get iOS app</a>
+          </div>
+          <p class="fine-print">14-day free trial. One-time unlock. No subscription.</p>
+        </div>
+        <div class="hero-visual">
+          <figure class="hero-phone">
+            <img src="images/SCR-20261208-lpcp.jpeg" alt="The iPhone companion showing album artwork, playback controls, progress, and volume" fetchpriority="high">
+            <figcaption>iOS: Works as a remote to control Apple Music on your Mac</figcaption>
+          </figure>
+          <figure class="hero-mac">
+            <img src="images/SCR-20261208-lofa.png" alt="The Mac mini player with album artwork, song information, and playback controls" fetchpriority="high">
+            <figcaption>Mac: Works as a mini player and a control center</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="compatibility" aria-label="Compatibility and pricing">
+        <span><strong>Mac app</strong> · macOS 15+</span>
+        <span><strong>Free companion</strong> · iOS / iPadOS 16+</span>
+        <span><strong>Widgets &amp; Live Activities</strong> · iOS 17+</span>
+      </div>
+    </div>
+  </section>
 
-      <style>
-          body {
-              margin: 0;
-              padding: 40px 20px;
-              color: #1d1d1f;
-              background: #f5f5f7;
-              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-          }
+  <section class="section how" id="how">
+    <div class="wrap">
+      <div class="how-head"><p class="eyebrow">Simple to get going</p><h2>Your Mac is the player<br>Your iPhone, iPad, and Apple Watch are the remotes</h2><p class="lede"><a class="app-link" href="https://apps.apple.com/app/music-remote-control/id6804891190">Install the Mac app</a> and <a class="app-link" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112">the free iPhone or iPad companion</a>. Keep the devices nearby with Wi-Fi and Bluetooth enabled, and they connect automatically.</p></div>
+      <div class="connection" role="group" aria-label="The nearby iPhone or iPad companion connects to Music Remote Control on your Mac, which controls Apple Music on the Mac. Apple Watch controls work through the iPhone Live Activity.">
+        <span class="connection-label">Wi-Fi</span>
+        <div class="connection-node"><svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#phone"/></svg><strong>Your iPhone or iPad</strong><span>Companion iOS app</span><span class="connection-watch">Apple Watch via the iPhone Live Activity</span></div>
+        <div class="connection-line" aria-hidden="true"></div>
+        <div class="connection-mac">
+          <span class="connection-label">Your Mac</span>
+          <div class="connection-node host"><svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#mac"/></svg><strong>Music Remote Control</strong><span>The Mac app</span></div>
+          <div class="connection-line" aria-hidden="true"></div>
+          <div class="connection-node"><svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#music"/></svg><strong>Apple Music</strong><span>Plays your music</span></div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="step-number" aria-hidden="true">1</span><h3>Start on your Mac</h3><p><a class="app-link" href="https://apps.apple.com/app/music-remote-control/id6804891190">Install and open Music Remote Control</a>. Allow it to control Music when macOS asks, and start your trial or restore Full Unlock</p></li>
+        <li><span class="step-number" aria-hidden="true">2</span><h3>Open the companion</h3><p><a class="app-link" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112">Install the free iPhone or iPad app</a>. Allow Local Network access and keep both devices nearby, with Wi-Fi and Bluetooth enabled</p></li>
+        <li><span class="step-number" aria-hidden="true">3</span><h3>Make yourself comfortable</h3><p>Wait for the Mac and iPhone or iPad apps to connect automatically. A green connection icon in the iOS app confirms they’re connected. No pairing code is required. Keep the Mac app running while you listen</p></li>
+      </ol>
+    </div>
+  </section>
 
-          main {
-              max-width: 720px;
-              margin: auto;
-              padding: 40px;
-              background: white;
-              border-radius: 20px;
-              box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-          }
+  <section id="features" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div><p class="eyebrow">More than play and pause</p><h2>Make yourself<br>comfortable</h2></div>
+      </div>
+      <div class="features" aria-label="Explore Music Remote Control features">
+        <button class="feature" type="button" id="feature-button-playback" aria-pressed="true" aria-controls="feature-playback"><span class="feature-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#play"/></svg></span><span class="feature-title">All the essentials</span><span class="feature-summary">Play, pause, skip, seek, shuffle, and repeat. Favorite a song or suggest less, right from your remote.</span></button>
+        <button class="feature" type="button" id="feature-button-library" aria-pressed="false" aria-controls="feature-library"><span class="feature-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#library"/></svg></span><span class="feature-title">Your whole library</span><span class="feature-summary">Browse songs, artists, albums, and playlists. Search the Apple Music catalog or revisit a recent station.</span></button>
+        <button class="feature" type="button" id="feature-button-queue" aria-pressed="false" aria-controls="feature-queue"><span class="feature-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#queue"/></svg></span><span class="feature-title">You choose what’s next</span><span class="feature-summary">Add songs to Up Next, remove a track, or start the queue. Connected iPhones and iPads share the same list.</span></button>
+        <button class="feature" type="button" id="feature-button-airplay" aria-pressed="false" aria-controls="feature-airplay"><span class="feature-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#airplay"/></svg></span><span class="feature-title">A little louder over there</span><span class="feature-summary">Select the AirPlay outputs available to Music on your Mac, and adjust each selected speaker’s volume.</span></button>
+        <button class="feature" type="button" id="feature-button-glance" aria-pressed="false" aria-controls="feature-glance"><span class="feature-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#widget"/></svg></span><span class="feature-title">Controls at a glance</span><span class="feature-summary">Control playback from iPhone widgets and Live Activities, including Apple Watch views through the iPhone Live Activity.</span></button>
+        <button class="feature" type="button" id="feature-button-routines" aria-pressed="false" aria-controls="feature-routines"><span class="feature-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#home"/></svg></span><span class="feature-title">Fits your routines</span><span class="feature-summary">Control playback with Shortcuts on Mac or Apple Home automations. Connect music to the way you use your home.</span></button>
+      </div>
+      <article class="feature-panel" id="feature-playback" aria-labelledby="playback-title">
+        <div class="feature-copy"><p class="eyebrow">Playback</p><h3 id="playback-title">Your phone controls what your Mac plays</h3><p><a class="app-link" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112">Open the companion’s player</a> to see the current song and artwork. Your Mac continues playing the music through its selected speakers.</p><ul><li>Use the <strong>Previous, Play/Pause, and Next</strong> buttons to control playback</li><li>Drag the progress slider to move through the song, or the volume slider to adjust Music on your Mac</li><li>Tap the star to favorite a song or the thumbs-down button to suggest less. Shuffle, repeat, and AirPlay controls are below</li></ul></div>
+        <div class="feature-shots"><figure><a href="images/SCR-20261208-lpcp.jpeg" aria-label="View full iPhone playback screenshot"><img src="images/SCR-20261208-lpcp.jpeg" loading="lazy" alt="iPhone player with album artwork, playback buttons, progress, volume, shuffle, repeat, and AirPlay controls"></a><figcaption><strong>The iPhone player</strong>Playback controls for Music running on your Mac</figcaption></figure></div>
+      </article>
+      <article class="feature-panel" id="feature-library" aria-labelledby="library-title" hidden>
+        <div class="feature-copy"><p class="eyebrow">Browsing</p><h3 id="library-title">Start with a collection or a search</h3><p>The <strong>Library</strong> tab shows music from your Mac, organized by artist, album, song, and genre. Choose a category to explore it.</p><ul><li>Use <strong>Search</strong> to find songs and artists in the Apple Music catalog</li><li>Tap a song’s play button to hear it on your Mac, or <strong>plus</strong> to add it to Up Next</li><li>The <strong>Playlists</strong> and <strong>Stations</strong> tabs offer more ways to choose what plays</li></ul></div>
+        <div class="feature-shots"><figure><a href="images/SCR-20261208-lpnp.jpeg" aria-label="View full Library screenshot"><img src="images/SCR-20261208-lpnp.jpeg" loading="lazy" alt="Library categories: Artists, Albums, Songs, and Genres"></a><figcaption><strong>Your Mac’s library</strong>Browse the collection you already have</figcaption></figure><figure><a href="images/SCR-20261208-lpzs.png" aria-label="View full Apple Music artist screenshot"><img src="images/SCR-20261208-lpzs.png" loading="lazy" alt="Apple Music artist page showing Top Songs and Albums, Singles &amp; EPs tabs and a list of albums"></a><figcaption><strong>Explore an artist</strong>Browse top songs, albums, singles, and EPs on Apple Music</figcaption></figure></div>
+      </article>
+      <article class="feature-panel" id="feature-queue" aria-labelledby="queue-title" hidden>
+        <div class="feature-copy"><p class="eyebrow">Up Next</p><h3 id="queue-title">Line up a few good songs</h3><p>Tap the <strong>plus</strong> beside a song in Library, Search, or a playlist, then open <strong>Up Next</strong> to see your queue.</p><ul><li>If music is already playing, the queue waits for the current song to finish. Choose <strong>Play</strong> to start it immediately</li><li>Use a red minus button to remove one entry, or <strong>Clear</strong> to empty the queue. This does not delete songs from your library</li><li>Connected iPhones and iPads share the queue. Keep the Mac app running for automatic playback</li></ul><p class="fine-print">Up Next is Music Remote Control’s own queue, separate from Up Next in Music on your Mac. It provides similar functionality because Music’s native queue isn’t exposed to this app.</p><a class="text-link" href="#faq">Read the FAQ for automatic handoff details</a></div>
+        <div class="feature-shots"><figure><a href="images/SCR-20261208-lqhj.png" aria-label="View full Up Next screenshot"><img src="images/SCR-20261208-lqhj.png" loading="lazy" alt="Up Next queue with Play and Clear buttons and individual remove controls"></a><figcaption><strong>In-app Up Next queue</strong>Queue the songs you like and play them remotely on your Mac</figcaption></figure></div>
+      </article>
+      <article class="feature-panel" id="feature-airplay" aria-labelledby="airplay-title" hidden>
+        <div class="feature-copy"><p class="eyebrow">AirPlay</p><h3 id="airplay-title">AirPlay speaker</h3><p>Tap the <strong>AirPlay</strong> button below the iPhone player’s volume slider to see the outputs available to Apple Music on your Mac.</p><ul><li>Select an output to choose where your Mac’s music plays. A checkmark marks a selected destination</li><li>Use each selected output’s slider to adjust its volume individually</li><li>Tap <strong>Refresh</strong> to update the list. These are your Mac’s outputs, not your iPhone’s audio output</li></ul></div>
+        <div class="feature-shots"><figure><a href="images/SCR-20261208-lpma.jpeg" aria-label="View full AirPlay screenshot"><img src="images/SCR-20261208-lpma.jpeg" loading="lazy" alt="AirPlay destinations showing selected Mac and speaker outputs with separate volume sliders"></a><figcaption><strong>Your Mac’s AirPlay outputs</strong>Choose destinations and adjust their volumes remotely</figcaption></figure></div>
+      </article>
+      <article class="feature-panel" id="feature-glance" aria-labelledby="glance-title" hidden>
+        <div class="feature-copy"><p class="eyebrow">Quick controls</p><h3 id="glance-title">Keep the controls close</h3><p>Connect the iPhone companion to your Mac, then use its <strong>Live Activity</strong> for quick playback controls on supported Lock Screens and Dynamic Island.</p><ul><li>Favorite, skip, play or pause, and suggest less without returning to the full player</li><li><strong>Apple Watch</strong> provides Previous, Play/Pause, Next, and Favorite controls through the iPhone Live Activity. Suggest Less is available on the iPhone Live Activity, but not on the Watch. This is not a separate Watch app</li><li>You can also add a <strong>Home Screen widget</strong>. Widgets and Live Activities require iOS 17+; Apple Watch views require iOS 18+ and watchOS 11+</li></ul><p>Keep Music Remote Control running on your Mac while you use these controls.</p></div>
+        <div class="feature-shots"><figure><a href="images/SCR-20261208-luds.jpeg" aria-label="View full Live Activity screenshot"><img src="images/SCR-20261208-luds.jpeg" loading="lazy" alt="iPhone Lock Screen showing the Music Remote Live Activity with favorite, previous, play or pause, next, and suggest less buttons"></a><figcaption><strong>The iPhone Live Activity</strong>Quick playback controls right on your Lock Screen</figcaption></figure></div>
+      </article>
+      <article class="feature-panel" id="feature-routines" aria-labelledby="routines-title" hidden>
+        <div class="feature-copy"><p class="eyebrow">Shortcuts &amp; Home</p><h3 id="routines-title">Give your music a shortcut</h3><p>Use the Mac’s <strong>Shortcuts</strong> app for playback actions, or connect Music Remote Control to an <strong>Apple Home</strong> automation.</p><ul><li>In Shortcuts on Mac, search for <strong>Remote</strong> in the action picker. Add an action such as Play or Pause, Next Track, or Toggle Favorite</li><li>For Apple Home, copy a command URL from <strong>Home Automation</strong> in the Mac app’s menu, then add <strong>Get Contents of URL</strong> to a Home automation converted to a shortcut, paste the URL, and set the method to <strong>POST</strong></li></ul><p>Home automations need your Mac awake, the app running, and your Home hub on the same network.</p><a class="text-link" href="#faq">Follow the full setup instructions in the FAQ</a></div>
+        <div class="feature-shots wide"><figure><a href="images/SCR-20261208-lvsz.png" aria-label="View full Mac Shortcuts screenshot"><img src="images/SCR-20261208-lvsz.png" loading="lazy" alt="Shortcuts on Mac showing Remote playback actions including Previous Track, Play or Pause, Next Track, Toggle Favorite, and Suggest Less"></a><figcaption><strong>Shortcuts on Mac</strong>Use the Remote actions to build your own shortcuts</figcaption></figure><figure><a href="images/SCR-20261208-losy.png" aria-label="View full Home Automation screenshot"><img src="images/SCR-20261208-losy.png" loading="lazy" alt="Home Automation window showing playback command URLs and Copy buttons"></a><figcaption><strong>Apple Home automations</strong>Copy a command URL from the Mac app to use in Home</figcaption></figure></div>
+      </article>
+    </div>
+  </section>
 
-          h1 {
-              margin-top: 0;
-          }
+  <section class="section">
+    <div class="wrap desktop">
+      <div>
+        <p class="eyebrow">At home on your Mac</p>
+        <h2>A mini player<br>A compact menu bar</h2>
+        <p class="lede">Keep artwork and playback controls in a compact mini player. Pin it above other windows, or switch to Menu Bar Mode for controls and the current song title at the top of your screen.</p>
+        <p class="lede">The Mac app keeps working when its window is hidden. Leave it running while you use your iPhone or iPad.</p>
+        <a class="text-link" href="#faq">Explore Mac features in the FAQ</a>
+      </div>
+      <div class="desktop-visual">
+        <figure class="mini"><img src="images/SCR-20261208-lofa.png" loading="lazy" alt="Music Remote Control’s compact Mac mini player"><figcaption>Window Mode · artwork, progress, and playback controls</figcaption></figure>
+        <figure class="menu-shot"><a href="images/SCR-20261208-loxt.png" aria-label="View full Menu Bar Mode screenshot"><img src="images/SCR-20261208-loxt.png" loading="lazy" alt="Mac menu bar with previous, play or pause, next, favorite, and current song title"></a><figcaption>Menu Bar Mode · a compact alternative view for quick access</figcaption></figure>
+      </div>
+    </div>
+  </section>
 
-          h2 {
-              margin-top: 32px;
-          }
+  <section class="section">
+    <div class="wrap automation">
+      <div><p class="eyebrow">Beyond the screen</p><h2>Let your home<br>join in</h2><p class="lede">Use Apple Home automations to play or pause, skip a track, toggle a favorite, or suggest less. Copy a command URL from the Mac app and use it in your automation.</p><p class="lede">Prefer Shortcuts? The Mac app provides actions you can trigger from a keyboard, controller, macro pad, or another device that can run Mac shortcuts.</p><a class="text-link" href="#faq">Find step-by-step instructions in the FAQ</a></div>
+      <figure class="automation-visual"><a href="images/SCR-20261208-losy.png" aria-label="View full Home Automation screenshot"><img src="images/SCR-20261208-losy.png" loading="lazy" alt="Mac Home Automation window showing five playback command URLs with Copy buttons"></a><figcaption>Apple Home automation · no SSH required. Your Mac must be awake, with the app running and your Home hub on the same network</figcaption></figure>
+    </div>
+  </section>
 
-          a {
-              color: #0071e3;
-          }
+  <section class="section" id="downloads">
+    <div class="wrap">
+      <div class="downloads-head"><span class="trial">Try all remote features free for 14 days</span><h2>Bring your music<br>a little closer</h2><p class="lede"><a class="app-link" href="https://apps.apple.com/app/music-remote-control/id6804891190">Start with the Mac app</a>. <a class="app-link" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112">Add the free companion to your iPhone or iPad</a>, and take control.</p></div>
+      <div class="download-grid">
+        <article class="download-card"><div><h3>The Mac app</h3><p>The required app for controlling Apple Music on your Mac.</p><a class="button store-button" href="https://apps.apple.com/app/music-remote-control/id6804891190">View Mac App</a><p class="requirements">Requires macOS 15 or later</p></div><a class="qr-link" href="https://apps.apple.com/app/music-remote-control/id6804891190" aria-label="Open Music Remote Control on the Mac App Store"><img class="qr-code" src="images/mac-app-qr.png" loading="lazy" width="126" height="126" alt="QR code for Music Remote Control on the Mac App Store"></a></article>
+        <article class="download-card"><div><h3>The free companion</h3><p>Control your nearby Mac from your iPhone or iPad.</p><a class="button store-button" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112">View Companion App</a><p class="requirements">Requires iOS / iPadOS 16 or later</p></div><a class="qr-link" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112" aria-label="Open the iPhone and iPad companion on the App Store"><img class="qr-code" src="images/ios-companion-qr.png" loading="lazy" width="126" height="126" alt="QR code for the iPhone and iPad companion"></a></article>
+      </div>
+      <p class="purchase-note">Starting the trial does not create an automatic charge. After the trial, a one-time Full Unlock keeps remote features available. Purchases are processed by Apple; restore a previous purchase from the purchase window in the Mac app.</p>
+    </div>
+  </section>
 
-          .divider {
-              margin: 32px 0;
-              border: 0;
-              border-top: 1px solid #d2d2d7;
-          }
-
-          .download-grid {
-              display: grid;
-              grid-template-columns: repeat(2, minmax(0, 1fr));
-              gap: 20px;
-              margin-top: 20px;
-          }
-
-          .download-card {
-              padding: 24px;
-              text-align: center;
-              background: #fbfbfd;
-              border: 1px solid #d2d2d7;
-              border-radius: 16px;
-          }
-
-          .download-card h3 {
-              margin: 16px 0 6px;
-          }
-
-          .download-card p {
-              margin: 0 0 18px;
-              color: #6e6e73;
-          }
-
-          .qr-code {
-              display: block;
-              width: 160px;
-              height: 160px;
-              margin: auto;
-          }
-
-          .store-link {
-              display: inline-block;
-              padding: 10px 16px;
-              color: white;
-              background: #0071e3;
-              border-radius: 999px;
-              font-weight: 600;
-              text-decoration: none;
-          }
-
-          .store-link:hover {
-              background: #0077ed;
-          }
-
-          @media (max-width: 600px) {
-              body {
-                  padding: 20px 12px;
-              }
-
-              main {
-                  padding: 24px;
-              }
-
-              .download-grid {
-                  grid-template-columns: 1fr;
-              }
-          }
-      </style>
-  </head>
-
-  <body>
-      <main>
-          <h1>Music Remote Control</h1>
-
-          <p>
-              Music Remote Control lets you control Music on your Mac from your
-              iPhone, iPad, widgets, Live Activities, and Shortcuts on Mac. You can
-              also browse your library, search Apple Music, view playlists and
-              stations, and manage Up Next remotely.
-          </p>
-
-          <section id="downloads">
-              <h2>Download the Apps</h2>
-
-              <p>
-                  Install the Mac app first, then download the free companion
-                  for your iPhone or iPad.
-              </p>
-
-              <div class="download-grid">
-                  <article class="download-card">
-                      <a
-                          href="https://apps.apple.com/app/music-remote-control/id6804891190"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                      >
-                          <img
-                              class="qr-code"
-                              src="images/mac-app-qr.png"
-                              alt="QR code for Music Remote Control on the Mac App Store"
-                          >
-                      </a>
-
-                      <h3>Mac App</h3>
-
-                      <p>
-                          The required app for controlling Apple Music on your Mac.
-                      </p>
-
-                      <a
-                          class="store-link"
-                          href="https://apps.apple.com/app/music-remote-control/id6804891190"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                      >
-                          View Mac App ↗
-                      </a>
-                  </article>
-
-                  <article class="download-card">
-                      <a
-                          href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                      >
-                          <img
-                              class="qr-code"
-                              src="images/ios-companion-qr.png"
-                              alt="QR code for the iPhone and iPad companion"
-                          >
-                      </a>
-
-                      <h3>iPhone &amp; iPad Companion</h3>
-
-                      <p>
-                          The free companion for controlling your Mac nearby.
-                      </p>
-
-                      <a
-                          class="store-link"
-                          href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                      >
-                          View Companion App ↗
-                      </a>
-                  </article>
-              </div>
-          </section>
-
-          <hr class="divider">
-
-          <h2>Getting Help</h2>
-
-          <p>
-              If you have a question, encounter a problem, or need help with
-              a purchase, contact:
-          </p>
-
-          <p>
-              <a href="mailto:joro.support@gmail.com">
-                  joro.support@gmail.com
-              </a>
-          </p>
-
-          <h2>Connection Troubleshooting</h2>
-
-          <p>
-              Make sure your Mac and mobile device have Wi-Fi and Bluetooth enabled.
-              Keep Music Remote Control running on the Mac while connecting. Its
-              window can remain hidden while it continues running in the menu bar.
-          </p>
-
-          <h2>Purchases</h2>
-
-          <p>
-              Purchases are processed by Apple. You can restore a previous
-              Full Unlock purchase from the purchase window in the Mac app.
-          </p>
-
-          <h2>Privacy</h2>
-
-          <p>
-              <a href="privacy.html">Read the Privacy Policy</a>
-          </p>
-
-          <hr class="divider">
-
-          <a
-              href="https://alternativeto.net/software/music-remote-control/about/?utm_source=badge&amp;utm_medium=referral"
-              target="_blank"
-              rel="noopener noreferrer"
-          >
-              <img
-                  src="https://alternativeto.net/static/badges/badge-compact-color.svg"
-                  alt="Music Remote Control | AlternativeTo"
-                  width="244"
-                  height="79"
-                  style="width: 244px; height: 79px;"
-              >
-          </a>
-
-          <a
-              href="https://www.producthunt.com/products/music-remote-control?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-music-remote-control"
-              target="_blank"
-              rel="noopener noreferrer"
-          >
-              <img
-                  src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1251812&amp;theme=light&amp;t=1789573800176"
-                  alt="Music Remote Control - Control Apple Music on your Mac from iPhone &amp; Apple Watch | Product Hunt"
-                  width="250"
-                  height="54"
-              >
-          </a>
-
-          <section id="faq">
-              <h2>Frequently Asked Questions</h2>
-
-              <h3>Do I need to run the Mac app?</h3>
+  <section class="section" id="faq">
+    <div class="wrap faq-layout">
+      <div class="faq-intro"><h2>FAQ</h2><a class="text-link" href="mailto:joro.support@gmail.com">Contact support</a></div>
+      <div class="faq-list">
+<details>
+<summary>Do I need to run the Mac app?</summary>
+<div class="answer">
               <p>
                   Yes. Music Remote Control <strong>must</strong> be running on your Mac
                   whenever you use the iPhone or iPad app, Home Screen widget, Live
@@ -258,41 +484,53 @@
                   need to remain visible; it can continue running in the menu bar.
               </p>
 
-              <h3>How do the different apps work?</h3>
+              </div>
+</details>
+<details>
+<summary>How do the different apps work?</summary>
+<div class="answer">
               <ul>
                   <li>
                       <strong>Mac app (macOS 15+):</strong> Controls Music, provides
                       library and Apple Music content to connected devices, manages
-                      Up Next, and shares playback information.
+                      Up Next, and shares playback information
                   </li>
                   <li>
                       <strong>iPhone and iPad app (iOS 16+):</strong> Controls playback,
                       browses your library and playlists, searches Apple Music, displays
-                      recent stations, and manages Up Next on the Mac.
+                      recent stations, and manages Up Next on the Mac
                   </li>
                   <li>
                       <strong>Home Screen widget (iOS 17+):</strong> Provides quick
                       Previous, Play/Pause, Next, and Favorite controls. The medium
-                      widget also provides Suggest Less.
+                      widget also provides Suggest Less
                   </li>
                   <li>
                       <strong>Live Activity (iOS 17+):</strong> Provides Previous,
                       Play/Pause, Next, Favorite, and Suggest Less controls on supported
                       Lock Screens and Dynamic Island, as well as Apple Watch views on
-                      iOS 18+ and watchOS 11+.
+                      iOS 18+ and watchOS 11+
                   </li>
               </ul>
 
-              <h3>How do I connect my mobile device?</h3>
+              </div>
+</details>
+<details>
+<summary>How do I connect my mobile device?</summary>
+<div class="answer">
               <ol>
-                  <li>Open Music Remote Control on the Mac.</li>
-                  <li>Open Music Remote on the iPhone or iPad.</li>
-                  <li>Allow Local Network access when requested.</li>
-                  <li>Keep both devices nearby with Wi-Fi and Bluetooth enabled.</li>
-                  <li>Wait for them to connect automatically. No pairing code is required.</li>
+                  <li><a class="app-link" href="https://apps.apple.com/app/music-remote-control/id6804891190">Open Music Remote Control on the Mac</a></li>
+                  <li><a class="app-link" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112">Open Music Remote on the iPhone or iPad</a></li>
+                  <li>Allow Local Network access when requested</li>
+                  <li>Keep both devices nearby with Wi-Fi and Bluetooth enabled</li>
+                  <li>Wait for them to connect automatically. No pairing code is required</li>
               </ol>
 
-              <h3>What can I control?</h3>
+              </div>
+</details>
+<details>
+<summary>What can I control?</summary>
+<div class="answer">
               <p>The available features include:</p>
               <ul>
                   <li>Previous, Play/Pause, and Next</li>
@@ -307,42 +545,50 @@
                   <li>Add, remove, play, and clear songs in Up Next</li>
               </ul>
 
-              <h3>What can I browse from my iPhone or iPad?</h3>
+              </div>
+</details>
+<details>
+<summary>What can I browse from my iPhone or iPad?</summary>
+<div class="answer">
               <ul>
                   <li>
                       <strong>Library:</strong> Browse songs, artists, and albums from
                       your Mac’s Music library. You can play songs, shuffle the library,
-                      or add songs to Up Next.
+                      or add songs to Up Next
                   </li>
                   <li>
                       <strong>Search:</strong> Search the Apple Music catalog and play
-                      a result or add it to Up Next.
+                      a result or add it to Up Next
                   </li>
                   <li>
                       <strong>Playlists:</strong> View your playlists and the songs
-                      inside them.
+                      inside them
                   </li>
                   <li>
                       <strong>Stations:</strong> View and play recently used Apple Music
-                      stations.
+                      stations
                   </li>
                   <li>
                       <strong>Up Next:</strong> View and manage the queue shared by
-                      every iPhone or iPad connected to the same Mac.
+                      every iPhone or iPad connected to the same Mac
                   </li>
               </ul>
 
-              <h3>How do I view and play songs in a playlist?</h3>
+              </div>
+</details>
+<details>
+<summary>How do I view and play songs in a playlist?</summary>
+<div class="answer">
               <ol>
-                  <li>Open the <strong>Playlists</strong> tab on your iPhone or iPad.</li>
-                  <li>Select a playlist to view its songs.</li>
+                  <li>Open the <strong>Playlists</strong> tab on your iPhone or iPad</li>
+                  <li>Select a playlist to view its songs</li>
                   <li>
                       Search the playlist or sort it by playlist order, title, artist,
-                      album, or genre.
+                      album, or genre
                   </li>
                   <li>
                       Tap the Play button beside a song to play it, or tap the plus
-                      button to add it to Up Next.
+                      button to add it to Up Next
                   </li>
               </ol>
               <p>
@@ -350,7 +596,11 @@
                   entire playlist.
               </p>
 
-              <h3>How does playlist caching work?</h3>
+              </div>
+</details>
+<details>
+<summary>How does playlist caching work?</summary>
+<div class="answer">
               <p>
                   In the <strong>Playlists</strong> tab, tap <strong>Cache</strong> at the
                   top right and enable <strong>Cache Playlists</strong>. This saves
@@ -367,7 +617,11 @@
                   songs inside a playlist, open that playlist and pull down.
               </p>
 
-              <h3>How does library caching work?</h3>
+              </div>
+</details>
+<details>
+<summary>How does library caching work?</summary>
+<div class="answer">
               <p>
                   In the <strong>Library</strong> tab, tap <strong>Cache</strong> at the
                   top right and enable <strong>Cache Library</strong>. This saves your
@@ -378,7 +632,11 @@
                   Library page to update the saved information.
               </p>
 
-              <h3>How does Up Next work?</h3>
+              </div>
+</details>
+<details>
+<summary>How does Up Next work?</summary>
+<div class="answer">
               <p>
                   Tap the plus button beside a song in Search, Library, or a playlist to
                   append it to Up Next. Repeated songs are allowed.
@@ -394,7 +652,11 @@
                   playlist. It does not delete the song from your Music library.
               </p>
 
-              <h3>Why didn’t Up Next start automatically?</h3>
+              </div>
+</details>
+<details>
+<summary>Why didn’t Up Next start automatically?</summary>
+<div class="answer">
               <p>
                   If you manually play a different song after adding songs to Up Next,
                   Music Remote Control treats that as an intentional selection and
@@ -408,19 +670,23 @@
                   when the current song finishes and start the queue automatically.
               </p>
 
-              <h3>How do I use Music Remote Control with Shortcuts on Mac?</h3>
+              </div>
+</details>
+<details>
+<summary>How do I use Music Remote Control with Shortcuts on Mac?</summary>
+<div class="answer">
               <ol>
-                  <li>Open Music Remote Control on your Mac at least once.</li>
-                  <li>Open the Shortcuts app on your Mac and create a new shortcut.</li>
-                  <li>Search for <strong>Remote</strong> in the action picker.</li>
+                  <li><a class="app-link" href="https://apps.apple.com/app/music-remote-control/id6804891190">Open Music Remote Control on your Mac</a> at least once</li>
+                  <li>Open the Shortcuts app on your Mac and create a new shortcut</li>
+                  <li>Search for <strong>Remote</strong> in the action picker</li>
                   <li>
                       Choose <strong>Previous Track (Remote)</strong>,
                       <strong>Play or Pause (Remote)</strong>,
                       <strong>Next Track (Remote)</strong>,
                       <strong>Toggle Favorite (Remote)</strong>, or
-                      <strong>Suggest Less (Remote)</strong>.
+                      <strong>Suggest Less (Remote)</strong>
                   </li>
-                  <li>Run the shortcut to control Music on your Mac.</li>
+                  <li>Run the shortcut to control Music on your Mac</li>
               </ol>
               <p>
                   You can link these shortcuts to a keyboard, controller, macro pad,
@@ -432,7 +698,11 @@
                   For reliable operation, keep Music Remote Control running in the Mac menu bar.
               </p>
 
-              <h3>How do I control Music with Apple Home automations?</h3>
+              </div>
+</details>
+<details>
+<summary>How do I control Music with Apple Home automations?</summary>
+<div class="answer">
               <p>
                   You can use Apple Home automations to control Music on your Mac
                   without SSH. Available commands are Previous Track, Play or Pause,
@@ -443,22 +713,22 @@
                       On your Mac, right-click the Music Remote Control mini player
                       and select <strong>Home Automation</strong>. If you’re using
                       Menu Bar Mode, click the song title in the macOS menu bar and
-                      select <strong>Home Automation</strong>.
+                      select <strong>Home Automation</strong>
                   </li>
-                  <li>Copy the URL for the command you want.</li>
+                  <li>Copy the URL for the command you want</li>
                   <li>
                       In the <strong>Home</strong> app, create an automation and
-                      choose its trigger.
+                      choose its trigger
                   </li>
                   <li>
                       On the accessories and scenes screen, scroll down and select
-                      <strong>Convert to Shortcut</strong>.
+                      <strong>Convert to Shortcut</strong>
                   </li>
                   <li>
                       Add <strong>Get Contents of URL</strong>, paste the copied URL,
-                      and change the method to <strong>POST</strong>.
+                      and change the method to <strong>POST</strong>
                   </li>
-                  <li>Test the automation, then tap <strong>Done</strong>.</li>
+                  <li>Test the automation, then tap <strong>Done</strong></li>
               </ol>
               <p>
                   Your Home hub sends the command to your Mac over the local network.
@@ -466,7 +736,11 @@
                   Home hub must be on the same network.
               </p>
 
-              <h3>Why doesn’t Suggest Less appear immediately in Music.app?</h3>
+              </div>
+</details>
+<details>
+<summary>Why doesn’t Suggest Less appear immediately in Music.app?</summary>
+<div class="answer">
               <p>
                   Music.app may continue showing a cached value for the currently playing song
                   after Music Remote Control successfully applies Suggest Less. If the song is
@@ -475,20 +749,32 @@
                   you quit and reopen Music.app, its player interface should show the updated value.
               </p>
 
-              <h3>What is Window Mode on Mac?</h3>
+              </div>
+</details>
+<details>
+<summary>What is Window Mode on Mac?</summary>
+<div class="answer">
               <p>
                   Window Mode displays the Mac mini player with artwork, song information,
                   playback progress, transport controls, volume, and AirPlay controls.
                   Right-click the mini player to open the app menu.
               </p>
 
-              <h3>What does Pin do?</h3>
+              </div>
+</details>
+<details>
+<summary>What does Pin do?</summary>
+<div class="answer">
               <p>
                   Pin keeps the Mac mini player above windows. The setting is
                   remembered the next time the app opens.
               </p>
 
-              <h3>What is Menu Bar Mode?</h3>
+              </div>
+</details>
+<details>
+<summary>What is Menu Bar Mode?</summary>
+<div class="answer">
               <p>
                   Menu Bar Mode hides the mini-player window and places compact Previous,
                   Play/Pause, Next, and Favorite controls in the macOS menu bar. The
@@ -499,32 +785,44 @@
                   to restore the mini player.
               </p>
 
-              <h3>Why isn’t the Mac app in the Dock?</h3>
+              </div>
+</details>
+<details>
+<summary>Why isn’t the Mac app in the Dock?</summary>
+<div class="answer">
               <p>
                   Music Remote Control is designed as a menu-bar utility. Look for its
                   icon or the current song title in the macOS menu bar.
               </p>
 
-              <h3>What do the connection icons mean on iPhone/iPad?</h3>
+              </div>
+</details>
+<details>
+<summary>What do the connection icons mean on iPhone/iPad?</summary>
+<div class="answer">
               <ul>
                   <li>
-                      <strong>White spinner:</strong> Searching for or connecting to the Mac.
+                      <strong>White spinner:</strong> Searching for or connecting to the Mac
                   </li>
                   <li>
-                      <strong>Green Mac and iPhone:</strong> Connected and ready.
+                      <strong>Green Mac and iPhone:</strong> Connected and ready
                   </li>
                   <li>
                       <strong>Orange question mark:</strong> Connected, but the trial
                       needs to be started or the full version needs to be unlocked on
-                      the Mac.
+                      the Mac
                   </li>
                   <li>
-                      <strong>Red Mac:</strong> Disconnected or unable to connect.
+                      <strong>Red Mac:</strong> Disconnected or unable to connect
                   </li>
               </ul>
               <p>Tap the status icon to display a written status message.</p>
 
-              <h3>Why is the artwork missing?</h3>
+              </div>
+</details>
+<details>
+<summary>Why is the artwork missing?</summary>
+<div class="answer">
               <p>
                   Apple Music does not always make artwork available to other apps.
                   Artwork may be unavailable when listening to radio-style content
@@ -537,22 +835,34 @@
                   normally.
               </p>
 
-              <h3>How do I add the Home Screen widget on iOS?</h3>
+              </div>
+</details>
+<details>
+<summary>How do I add the Home Screen widget on iOS?</summary>
+<div class="answer">
               <ol>
-                  <li>Touch and hold an empty area of the Home Screen.</li>
-                  <li>Choose Edit or the Add Widget button.</li>
-                  <li>Search for Music Remote.</li>
-                  <li>Select the small or medium widget.</li>
-                  <li>Add it to the Home Screen.</li>
+                  <li>Touch and hold an empty area of the Home Screen</li>
+                  <li>Choose Edit or the Add Widget button</li>
+                  <li>Search for Music Remote</li>
+                  <li>Select the small or medium widget</li>
+                  <li>Add it to the Home Screen</li>
               </ol>
 
-              <h3>Does the mobile app need to be open for the widget?</h3>
+              </div>
+</details>
+<details>
+<summary>Does the mobile app need to be open for the widget?</summary>
+<div class="answer">
               <p>
                   The mobile app does not need to remain visible. However,
                   <strong>the Music Remote Control Mac app must be running</strong>.
               </p>
 
-              <h3>What does the Live Activity provide?</h3>
+              </div>
+</details>
+<details>
+<summary>What does the Live Activity provide?</summary>
+<div class="answer">
               <p>
                   After the mobile app connects to the Mac, the Live Activity provides
                   Previous, Play/Pause, Next, and Favorite controls.
@@ -562,15 +872,23 @@
                   not a separate Watch app.
               </p>
 
-              <h3>Why doesn’t the Live Activity appear?</h3>
+              </div>
+</details>
+<details>
+<summary>Why doesn’t the Live Activity appear?</summary>
+<div class="answer">
               <ul>
-                  <li>Confirm that the mobile app is connected to the Mac.</li>
-                  <li>Confirm that the Mac app is running.</li>
-                  <li>Enable Live Activities for Music Remote in iOS/watchOS Settings.</li>
-                  <li>Confirm that the trial or Full Unlock is active.</li>
+                  <li>Confirm that the mobile app is connected to the Mac</li>
+                  <li>Confirm that the Mac app is running</li>
+                  <li>Enable Live Activities for Music Remote in iOS/watchOS Settings</li>
+                  <li>Confirm that the trial or Full Unlock is active</li>
               </ul>
 
-              <h3>What does the AirPlay screen control?</h3>
+              </div>
+</details>
+<details>
+<summary>What does the AirPlay screen control?</summary>
+<div class="answer">
               <p>
                   It controls AirPlay destinations available to Apple Music on the Mac.
                   It does not control the iPhone or iPad system audio output.
@@ -581,15 +899,23 @@
                   selected AirPlay outputs.
               </p>
 
-              <h3>Why is an AirPlay device missing?</h3>
+              </div>
+</details>
+<details>
+<summary>Why is an AirPlay device missing?</summary>
+<div class="answer">
               <ol>
-                  <li>Confirm that the device appears in Apple Music on the Mac.</li>
-                  <li>Open the AirPlay screen and tap Refresh.</li>
-                  <li>Confirm that the Mac and AirPlay device are on a compatible network.</li>
-                  <li>Quit and reopen Apple Music if its AirPlay list appears stale.</li>
+                  <li>Confirm that the device appears in Apple Music on the Mac</li>
+                  <li>Open the AirPlay screen and tap Refresh</li>
+                  <li>Confirm that the Mac and AirPlay device are on a compatible network</li>
+                  <li>Quit and reopen Apple Music if its AirPlay list appears stale</li>
               </ol>
 
-              <h3>How does the free trial work?</h3>
+              </div>
+</details>
+<details>
+<summary>How does the free trial work?</summary>
+<div class="answer">
               <p>
                   The Mac app provides a free 14-day trial of all remote-control features.
                   Starting the trial does not create an automatic charge.
@@ -599,7 +925,11 @@
                   the remote features. There is no subscription.
               </p>
 
-              <h3>Where do I purchase or restore access?</h3>
+              </div>
+</details>
+<details>
+<summary>Where do I purchase or restore access?</summary>
+<div class="answer">
               <p>
                   Trial, purchase, and restoration options are available in the Mac app.
                   Open its menu and select the purchase-status item. Use
@@ -607,48 +937,64 @@
                   Unlock with the same Apple Account.
               </p>
 
-              <h3>The mobile app cannot find my Mac</h3>
+              </div>
+</details>
+<details>
+<summary>The mobile app cannot find my Mac</summary>
+<div class="answer">
               <ul>
                   <li>
-                      <strong>Make sure Music Remote Control is running on the Mac.</strong>
+                      <strong>Make sure Music Remote Control is running on the Mac</strong>
                   </li>
-                  <li>Open the Mac app before opening the mobile app.</li>
-                  <li>Keep the devices nearby.</li>
-                  <li>Enable Wi-Fi and Bluetooth.</li>
-                  <li>Allow Local Network access.</li>
+                  <li><a class="app-link" href="https://apps.apple.com/app/music-remote-control/id6804891190">Open the Mac app</a> before opening <a class="app-link" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112">the mobile app</a></li>
+                  <li>Keep the devices nearby</li>
+                  <li>Enable Wi-Fi and Bluetooth</li>
+                  <li>Allow Local Network access</li>
                   <li>
                       Confirm that the macOS firewall allows incoming connections for
-                      Music Remote Control.
+                      Music Remote Control
                   </li>
               </ul>
 
-              <h3>The connection remains stuck</h3>
+              </div>
+</details>
+<details>
+<summary>The connection remains stuck</summary>
+<div class="answer">
               <p>Restart both Music Remote apps in this order:</p>
               <ol>
                   <li>
-                      On iPhone or iPad, open the App Switcher and swipe Music Remote away.
+                      On iPhone or iPad, open the App Switcher and swipe Music Remote away
                   </li>
                   <li>
                       On Mac, open the Music Remote Control menu and choose
-                      <strong>Quit Music Remote Control</strong>.
+                      <strong>Quit Music Remote Control</strong>
                   </li>
-                  <li>Reopen Music Remote Control on the Mac first.</li>
-                  <li>Wait a few seconds.</li>
-                  <li>Reopen Music Remote on the iPhone or iPad.</li>
+                  <li><a class="app-link" href="https://apps.apple.com/app/music-remote-control/id6804891190">Reopen Music Remote Control on the Mac</a> first</li>
+                  <li>Wait a few seconds</li>
+                  <li><a class="app-link" href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112">Reopen Music Remote on the iPhone or iPad</a></li>
               </ol>
 
-              <h3>The apps connect, but the controls don’t work</h3>
+              </div>
+</details>
+<details>
+<summary>The apps connect, but the controls don’t work</summary>
+<div class="answer">
               <ul>
-                  <li>Confirm that Apple Music is open on the Mac.</li>
-                  <li>Confirm that the trial or Full Unlock is active.</li>
+                  <li>Confirm that Apple Music is open on the Mac</li>
+                  <li>Confirm that the trial or Full Unlock is active</li>
                   <li>
                       On the Mac, open System Settings → Privacy &amp; Security →
-                      Automation and allow Music Remote Control to control Music.
+                      Automation and allow Music Remote Control to control Music
                   </li>
-                  <li>Confirm that the mobile connection icon is green rather than orange.</li>
+                  <li>Confirm that the mobile connection icon is green rather than orange</li>
               </ul>
 
-              <h3>The widget does nothing</h3>
+              </div>
+</details>
+<details>
+<summary>The widget does nothing</summary>
+<div class="answer">
               <p>
                   Confirm that the Mac app is running, the devices are nearby, Local
                   Network access is enabled, Apple Music is available, and remote access
@@ -656,7 +1002,11 @@
                   may not display an error if the Mac cannot be reached.
               </p>
 
-              <h3>How to send a bug report or feature request?</h3>
+              </div>
+</details>
+<details>
+<summary>How to send a bug report or feature request?</summary>
+<div class="answer">
               <p>
                   Feel free to contact me at:
               </p>
@@ -665,7 +1015,65 @@
                       joro.support@gmail.com
                   </a>
               </p>
-          </section>
-      </main>
-  </body>
-  </html>
+          </div>
+</details>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="support" aria-labelledby="support-title"><div><h2 id="support-title">Need a hand?</h2><p>Questions, purchase help, bug reports, and feature requests are welcome.</p></div><a class="button secondary" href="mailto:joro.support@gmail.com">joro.support@gmail.com</a></section>
+    <div class="badges" aria-label="Find Music Remote Control on">
+      <a href="https://alternativeto.net/software/music-remote-control/about/?utm_source=badge&amp;utm_medium=referral" target="_blank" rel="noopener noreferrer"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" loading="lazy" alt="Music Remote Control | AlternativeTo" width="244" height="79"></a>
+      <a href="https://www.producthunt.com/products/music-remote-control?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-music-remote-control" target="_blank" rel="noopener noreferrer"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1251812&amp;theme=light&amp;t=1789573800176" loading="lazy" alt="Music Remote Control - Control Apple Music on your Mac from iPhone &amp; Apple Watch | Product Hunt" width="250" height="54"></a>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap footer-inner"><span>Music Remote Control · <a href="https://apps.apple.com/app/music-remote-control/id6804891190">Mac</a> · <a href="https://apps.apple.com/us/app/music-remote-control-companion/id6804892112">iOS</a></span><div class="footer-links"><a href="privacy.html">Privacy Policy</a><a href="mailto:joro.support@gmail.com">Support</a><a href="#main">Back to top</a></div></div></footer>
+<script>
+  const featureButtons = document.querySelectorAll('.feature');
+  const featurePanels = document.querySelectorAll('.feature-panel');
+
+  function selectFeature(button) {
+    featureButtons.forEach(item => {
+      item.setAttribute('aria-pressed', String(item === button));
+    });
+    featurePanels.forEach(panel => {
+      panel.hidden = panel.id !== button.getAttribute('aria-controls');
+    });
+  }
+
+  featureButtons.forEach(button => {
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') selectFeature(button);
+    });
+    button.addEventListener('focus', () => selectFeature(button));
+    button.addEventListener('click', () => selectFeature(button));
+  });
+
+  const heroRegion = document.querySelector('.hero');
+  const heroArtwork = document.querySelector('.hero-visual');
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function resetHeroMotion() {
+    ['--hero-tilt-x', '--hero-tilt-y', '--hero-light-x', '--hero-light-y'].forEach(property => {
+      heroArtwork.style.removeProperty(property);
+    });
+  }
+
+  heroRegion.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || motionPreference.matches) return;
+    const bounds = heroRegion.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width * 2 - 1;
+    const y = (event.clientY - bounds.top) / bounds.height * 2 - 1;
+    heroArtwork.style.setProperty('--hero-tilt-x', `${(-y * 4).toFixed(2)}deg`);
+    heroArtwork.style.setProperty('--hero-tilt-y', `${(x * 5).toFixed(2)}deg`);
+    heroArtwork.style.setProperty('--hero-light-x', `${65 + x * 15}%`);
+    heroArtwork.style.setProperty('--hero-light-y', `${40 + y * 15}%`);
+  });
+  heroRegion.addEventListener('pointerleave', resetHeroMotion);
+  motionPreference.addEventListener('change', resetHeroMotion);
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "53512657aa3c447987c2ffe165d99cae"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
